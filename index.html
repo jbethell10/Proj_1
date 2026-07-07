@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL — Multi-Target Detection &amp; Tracking</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 fill=%22%2305080a%22/><circle cx=%2216%22 cy=%2216%22 r=%2211%22 fill=%22none%22 stroke=%22%2339ff9d%22 stroke-width=%222%22/><circle cx=%2216%22 cy=%2216%22 r=%223%22 fill=%22%2339ff9d%22/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">◈</span>
+        <div>
+          <h1>SENTINEL</h1>
+          <p class="tagline">Multi-Target Detection &amp; Tracking System</p>
+        </div>
+      </div>
+
+      <div class="mode-toggle" role="tablist" aria-label="Detection source">
+        <button data-mode="sim" class="mode-btn active" role="tab" aria-selected="true">SIMULATION</button>
+        <button data-mode="live" class="mode-btn" role="tab" aria-selected="false">LIVE CAMERA</button>
+      </div>
+
+      <div class="clock" id="clock">00:00:00</div>
+    </header>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><span class="stat-label">STATUS</span><span class="stat-value" id="statStatus">STANDBY</span></div>
+      <div class="stat"><span class="stat-label">FPS</span><span class="stat-value" id="statFps">0</span></div>
+      <div class="stat"><span class="stat-label">ACTIVE TRACKS</span><span class="stat-value" id="statActive">0</span></div>
+      <div class="stat"><span class="stat-label">TOTAL TRACKS</span><span class="stat-value" id="statTotal">0</span></div>
+      <div class="stat"><span class="stat-label">AVG CONF</span><span class="stat-value" id="statConf">--</span></div>
+      <div class="stat"><span class="stat-label">LATENCY</span><span class="stat-value" id="statLatency">--</span></div>
+    </div>
+
+    <main class="main">
+      <section class="viewport-wrap">
+        <div class="viewport" id="viewport">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="scanlines"></div>
+          <div class="viewport-msg" id="viewportMsg">SIMULATION READY — PRESS START</div>
+        </div>
+
+        <div class="controls">
+          <button id="startBtn" class="btn primary">START SIMULATION</button>
+          <button id="resetBtn" class="btn">RESET TRACKS</button>
+          <button id="snapshotBtn" class="btn">SNAPSHOT</button>
+
+          <label class="slider-control">
+            <span>CONF THRESHOLD <b id="threshVal">0.55</b></span>
+            <input type="range" id="threshSlider" min="0.1" max="0.9" step="0.01" value="0.55" />
+          </label>
+
+          <label class="toggle-control"><input type="checkbox" id="trailToggle" checked /> TRAILS</label>
+          <label class="toggle-control"><input type="checkbox" id="vectorToggle" checked /> VECTORS</label>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="panel">
+          <h2>TARGET LIST</h2>
+          <div class="target-list" id="targetList">
+            <p class="empty-hint">No active tracks</p>
+          </div>
+        </div>
+        <div class="panel log-panel">
+          <h2>SYSTEM LOG</h2>
+          <div class="log" id="log"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script src="tracker.js"></script>
+  <script src="simulation.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

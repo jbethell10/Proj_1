@@ -134,3 +134,6 @@ class Tracker {
     return this.tracks.filter((t) => t.hits > 1 || t.misses === 0);
   }
 }
+
+// Lets the Node tests load this file; browsers ignore it.
+if (typeof module !== "undefined") module.exports = { Track, Tracker, iou };

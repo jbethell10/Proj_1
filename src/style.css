@@ -28,7 +28,8 @@ html, body {
 .app {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  box-sizing: border-box;
+  height: 100vh; /* fixed, so a long log scrolls instead of stretching the canvas */
   padding: 16px;
   gap: 12px;
 }
@@ -414,6 +415,13 @@ html, body {
 }
 
 @media (max-width: 900px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+  }
+  .log {
+    max-height: 240px;
+  }
   .main {
     flex-direction: column;
   }

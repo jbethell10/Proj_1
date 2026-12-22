@@ -401,7 +401,8 @@
         state.breached.add(track.id);
         log(`PERIMETER BREACH — TRACK #${track.id} (${track.class})`, "danger");
       }
-    } else {
+    } else if (dist > perimeterRadius() * 1.1) {
+      // Re-arm only once clearly outside, so jitter on the line logs one breach.
       state.breached.delete(track.id);
     }
   }

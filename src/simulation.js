@@ -3,6 +3,15 @@
 // has to do real association/prediction work, same as it would with a
 // live CV feed.
 
+// Contacts spawn on a ring this far from the base (fraction of the longer side).
+const SPAWN_RADIUS_FRAC = 0.62;
+// How far past the spawn ring a contact may drift before it is removed.
+const CULL_MARGIN = 80;
+
+function spawnRadius(width, height) {
+  return Math.max(width, height) * SPAWN_RADIUS_FRAC;
+}
+
 const CONTACT_TYPES = [
   { class: "hostile-drone", weight: 0.35, color: "#ff4d4d", speed: [0.6, 1.4], size: 16 },
   { class: "recon-drone", weight: 0.3, color: "#ffb020", speed: [0.4, 0.9], size: 13 },
@@ -30,7 +39,7 @@ class SimContact {
     // Spawn on a ring around the edge, heading generally toward the base
     // with lateral drift so paths aren't perfectly straight lines.
     const angle = Math.random() * Math.PI * 2;
-    const radius = Math.max(width, height) * 0.62;
+    const radius = spawnRadius(width, height);
     this.x = base.x + Math.cos(angle) * radius;
     this.y = base.y + Math.sin(angle) * radius;
 
@@ -60,8 +69,11 @@ class SimContact {
     this.vx = Math.cos(newHeading) * speed;
     this.vy = Math.sin(newHeading) * speed;
 
-    const margin = 80;
-    if (this.x < -margin || this.x > width + margin || this.y < -margin || this.y > height + margin) {
+    // Measured from the base, not from the screen edge. The spawn ring lies
+    // outside the visible area, so an edge-based check deletes every contact
+    // the moment it appears on wide viewports.
+    const dist = Math.hypot(this.x - base.x, this.y - base.y);
+    if (dist > spawnRadius(width, height) + CULL_MARGIN) {
       this.alive = false;
     }
   }
@@ -118,3 +130,6 @@ class Simulation {
     return detections;
   }
 }
+
+// Lets the Node tests load this file; browsers ignore it.
+if (typeof module !== "undefined") module.exports = { SimContact, Simulation };
